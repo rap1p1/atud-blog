@@ -1,64 +1,52 @@
-# Kịch bản 2. Reflected XSS
+# Kịch bản 2. Reflected XSS (vượt bộ lọc)
 
-Tài liệu này trình bày riêng kịch bản, quy trình kiểm chứng, kết quả và biện pháp phòng thủ. Quy ước môi trường chung nằm trong [hướng dẫn kịch bản Web](../README.md).
+Tài liệu này trình bày kịch bản, quy trình kiểm chứng, kết quả và biện pháp phòng thủ. Quy ước môi trường chung nằm trong [hướng dẫn kịch bản Web](../README.md).
 
 ## Lý thuyết
 
-Dữ liệu từ tham số yêu cầu được phản hồi ngay trong trang kết quả.
+Từ khóa tìm kiếm do người dùng nhập được phản chiếu lại ngay vào trang kết quả. Nếu máy chủ không mã hóa đầu ra, mã script trong từ khóa (thường được bẫy qua một liên kết gửi cho nạn nhân) sẽ chạy trong trình duyệt nạn nhân — XSS phản chiếu (reflected).
 
-## Kỹ thuật và công cụ sử dụng
+## Kỹ thuật và mục tiêu khai thác
 
-Đưa chuỗi đánh dấu vào tham số tìm kiếm để kiểm tra dữ liệu phản hồi vào trang kết quả.
+Cấu hình có lỗi áp bộ lọc ngây thơ chỉ cắt thẻ `<script>` rồi phản chiếu phần còn lại không mã hóa. Vì vậy:
 
-**Dữ liệu thử:** Tham số `q` và chuỗi minh họa vô hại trong lab.
+- `<script>alert(1)</script>` bị cắt (dòng "Kết quả cho:" trống).
+- Vượt lọc bằng vector sự kiện: `<img src=x onerror=…>` hoặc `<svg onload=…>` thực thi bình thường.
+- Mục tiêu giống kịch bản 1: đọc và gửi `document.cookie` sang máy kẻ tấn công, hoặc dựng form giả để lừa nhập thông tin.
 
-**Công cụ và giao diện:** Trình duyệt hoặc `curl`; trang `/search`.
-
-**Mã nguồn liên quan:** [`app/views/search.php`](../../../../app/views/search.php), [`app/src/Controllers/PostController.php`](../../../../app/src/Controllers/PostController.php).
-
-## Môi trường và dữ liệu thử
-
-Không cần đăng nhập. Mở `/search` trên cấu hình có lỗi và cấu hình đã vá, truyền từ khóa qua tham số `q`.
+**Mã nguồn liên quan:** [`app/views/search.php`](../../../../app/views/search.php), [`app/src/Core/Security.php`](../../../../app/src/Core/Security.php).
 
 ## Cách thực hiện
 
 ```bash
-PAYLOAD="<script>alert('reflected-demo')</script>"
-curl -sS -G --data-urlencode "q=$PAYLOAD" "$BASE/search" | grep -n "reflected-demo"
+# <script> bị lọc — không phản chiếu
+curl -sS -G --data-urlencode "q=<script>alert('x')</script>" "$BASE/search" | grep -o "Kết quả cho:.*</h2>"
+
+# <img onerror> vượt lọc — phản chiếu nguyên văn và thực thi trong trình duyệt
+curl -sS -G --data-urlencode "q=<img src=x onerror=alert('x')>" "$BASE/search" | grep -o "Kết quả cho:.*</h2>"
 ```
 
-Có thể thực hiện bằng trình duyệt: mở `/search`, nhập cùng payload vào ô từ khóa và gửi biểu mẫu; giá trị `q` xuất hiện trên URL kết quả.
+Trong trình duyệt, mở liên kết `"$BASE/search?q=<img src=x onerror=…>"` để thấy mã chạy.
 
 ## Kết quả trên cấu hình có lỗi
 
-```text
-... <h2 class="search-summary">Kết quả cho: <script>alert('reflected-demo')</script></h2> ...
-```
-
-Mã script nằm trong thẻ `h2`. Trình duyệt thực thi ngay khi tải trang. Nguyên nhân là `app/views/search.php` in `$q` trực tiếp ở cấu hình có lỗi.
+Payload `<script>` bị cắt; payload `<img onerror>` nằm nguyên trong HTML trả về và thực thi khi trình duyệt dựng trang.
 
 ## Biện pháp phòng thủ
 
-Mã hóa từ khóa khi hiển thị, giới hạn độ dài từ khóa ở cấu hình đã vá và không đưa dữ liệu yêu cầu vào HTML thô.
+Mã hóa đầu ra theo ngữ cảnh HTML khi hiển thị từ khóa (`htmlspecialchars` với `ENT_QUOTES`). Không dựa vào bộ lọc danh sách đen. CSP `script-src 'self'` là lớp phòng vệ bổ sung.
 
 ## Kết quả trên cấu hình đã vá
 
 ```bash
-curl -sS -G --data-urlencode "q=$PAYLOAD" "$BASE/search" | grep -n "search-summary"
+curl -sS -G --data-urlencode "q=<img src=x onerror=alert('x')>" "$BASE/search" | grep -o "Kết quả cho:.*</h2>"
 ```
 
-Kết quả:
-
-```text
-... <h2 class="search-summary">Kết quả cho: &lt;script&gt;alert(&#039;reflected-demo&#039;)&lt;/script&gt;</h2> ...
-```
-
-Script không thực thi. Với từ khóa dài 5000 ký tự, cấu hình đã vá trả về `400`; cấu hình có lỗi trả về `200`.
-
+Từ khóa hiển thị dưới dạng chuỗi đã mã hóa (`&lt;img …&gt;`), không thực thi.
 
 ## Ảnh minh chứng
 
-**Reflected XSS qua URL tìm kiếm.**
+**Reflected XSS trên bản có lỗi.**
 
 ![Reflected XSS](evidence/09-reflected-xss.png)
 

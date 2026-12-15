@@ -24,7 +24,7 @@ use Atud\Core\Csrf;
 
     <section class="panel">
         <h2>Đổi mật khẩu</h2>
-        <p class="muted">Mật khẩu mới cần tối thiểu 10 ký tự.</p>
+        <p class="muted"><?= e(\Atud\Core\Validator::passwordRule()) ?></p>
         <form class="stack-form" method="post" action="/account/password">
             <?= Csrf::field() ?>
             <label for="current_password">Mật khẩu hiện tại</label>

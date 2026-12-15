@@ -41,7 +41,7 @@ DB_PORT=3307
 
 Không commit `.env`. Tệp này đã nằm trong `.gitignore` và `.dockerignore`.
 
-Nếu đổi `APP_PORT`, cập nhật `APP_URL` tương ứng để liên kết đặt lại mật khẩu trong nhật ký trỏ đúng địa chỉ.
+Nếu đổi `APP_PORT`, cập nhật `APP_URL` tương ứng để các liên kết tuyệt đối trỏ đúng địa chỉ.
 
 ## 3. Khởi động
 

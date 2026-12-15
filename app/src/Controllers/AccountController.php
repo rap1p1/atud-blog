@@ -78,7 +78,7 @@ class AccountController
         }
 
         if (!Validator::password($password) || $password !== $confirm) {
-            flash('error', 'Mật khẩu mới phải từ 10 đến 128 ký tự và nhập lại phải khớp.');
+            flash('error', 'Mật khẩu mới không hợp lệ hoặc nhập lại không khớp. ' . Validator::passwordRule());
             redirect('/account');
         }
 

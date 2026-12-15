@@ -9,7 +9,7 @@ Tài liệu ghi lại cách nhóm kiểm chứng mười kịch bản web và m�
 Lần kiểm chứng được thực hiện trên máy Windows của nhóm với:
 
 - PHP chạy máy chủ phát triển ở cổng `8080` cho cấu hình có lỗi và `8081` cho cấu hình đã vá.
-- MySQL LTS cài trực tiếp ở cổng `3307`, nạp cùng schema và dữ liệu mẫu trong `docker/mysql/init`.
+- MySQL 8.4 LTS cài trực tiếp ở cổng `3307`, nạp cùng schema và dữ liệu mẫu trong `docker/mysql/init`.
 - Cấu hình MySQL lấy từ `docker/mysql/conf.d/lab.cnf`.
 - Mã nguồn, biến môi trường và logic ứng dụng giống với Docker Compose.
 
@@ -43,14 +43,11 @@ docker compose exec -T app printenv APP_MODE
 |---|---|---|---|---|
 | W1 | Stored XSS | Mã script được lưu, hiển thị thô | Chuỗi được mã hóa | [ket-qua-web.md](bang-chung/ket-qua-web.md) |
 | W2 | Reflected XSS | Từ khóa phản hồi thô | Từ khóa được mã hóa | [ket-qua-web.md](bang-chung/ket-qua-web.md) |
-| W3 | DOM XSS | `innerHTML` | `textContent` | [ket-qua-web.md](bang-chung/ket-qua-web.md) |
-| W4 | CSRF | Không có mã vẫn đổi email | `403`, email không đổi | [ket-qua-web.md](bang-chung/ket-qua-web.md) |
-| W5 | SQL Injection | `302` tới `/admin` | `200`, từ chối | [ket-qua-web.md](bang-chung/ket-qua-web.md) |
-| W6 | Vét cạn | Không giới hạn | Khóa sau 5 lần sai | [ket-qua-web.md](bang-chung/ket-qua-web.md) |
-| W7 | Phát lại phiên | Mã cố định còn hiệu lực | Mã đổi, phiên cũ bị từ chối | [ket-qua-web.md](bang-chung/ket-qua-web.md) |
-| W8 | Mã đặt lại | Dễ đoán, dùng lại được | Ngẫu nhiên, một lần | [ket-qua-web.md](bang-chung/ket-qua-web.md) |
-| W9 | Lạm dụng quy trình | Tự xuất bản | `403`, giữ nháp | [ket-qua-web.md](bang-chung/ket-qua-web.md) |
-| W10 | Duyệt đường dẫn | Đọc tệp riêng | `400` | [ket-qua-web.md](bang-chung/ket-qua-web.md) |
+| W3 | CSRF | Không có mã vẫn đổi email | `403`, email không đổi | [ket-qua-web.md](bang-chung/ket-qua-web.md) |
+| W4 | SQL Injection | `302` tới `/admin` | `200`, từ chối | [ket-qua-web.md](bang-chung/ket-qua-web.md) |
+| W5 | Vét cạn | Không giới hạn | Khóa sau 5 lần sai | [ket-qua-web.md](bang-chung/ket-qua-web.md) |
+| W6 | Tải tệp không giới hạn | `.php` lưu trong webroot, `/uploads/shell.php?cmd=` chạy lệnh (RCE) | `.php` bị từ chối, `/uploads/...` trả `404` | [ket-qua-web.md](bang-chung/ket-qua-web.md) |
+| W7 | Duyệt đường dẫn | Đọc tệp riêng | `400` | [ket-qua-web.md](bang-chung/ket-qua-web.md) |
 
 Chi tiết lệnh và kết quả đầy đủ ở [hướng dẫn kịch bản Web](kich-ban/web/README.md).
 
@@ -66,7 +63,7 @@ Chi tiết lệnh và kết quả đầy đủ ở [hướng dẫn kịch bản 
 | D6 | Buffer Overflows | Đầu vào vượt biên bị từ chối | [ket-qua-csdl.md](bang-chung/ket-qua-csdl.md) |
 | D7 | Privilege Escalation | Vai trò và quyền DB bị kiểm tra | [ket-qua-csdl.md](bang-chung/ket-qua-csdl.md) |
 | D8 | Denial of Service | Truy vấn bị ngắt sau khoảng 2 giây | [ket-qua-csdl.md](bang-chung/ket-qua-csdl.md) |
-| D9 | Unpatched Database | Image LTS; phiên bản được ghi nhận | [ket-qua-csdl.md](bang-chung/ket-qua-csdl.md) |
+| D9 | Unpatched Database | Image `mysql:8.4` (LTS); phiên bản được ghi nhận | [ket-qua-csdl.md](bang-chung/ket-qua-csdl.md) |
 | D10 | Unencrypted Data | Bcrypt và SHA-256; còn nợ kỹ thuật | [ket-qua-csdl.md](bang-chung/ket-qua-csdl.md) |
 
 Chi tiết ở [hướng dẫn kiểm tra CSDL](kich-ban/csdl/README.md).
@@ -95,11 +92,11 @@ Chi tiết ở [hướng dẫn kiểm tra CSDL](kich-ban/csdl/README.md).
 
 | Nhập payload tại ô đăng nhập | Kết quả trên bản có lỗi |
 |---|---|
-| ![Nhập payload SQL Injection](kich-ban/web/05-sql-injection-dang-nhap/evidence/05-sqli-nhap.png) | ![Kết quả SQL Injection](kich-ban/web/05-sql-injection-dang-nhap/evidence/06-sqli-ket-qua.png) |
+| ![Nhập payload SQL Injection](kich-ban/web/04-sql-injection-dang-nhap/evidence/05-sqli-nhap.png) | ![Kết quả SQL Injection](kich-ban/web/04-sql-injection-dang-nhap/evidence/06-sqli-ket-qua.png) |
 
 | Cùng payload trên bản đã vá | Kết quả bị từ chối |
 |---|---|
-| ![Nhập payload trên bản đã vá](kich-ban/web/05-sql-injection-dang-nhap/evidence/26-sqli-nhap-da-va.png) | ![Kết quả bị từ chối](kich-ban/web/05-sql-injection-dang-nhap/evidence/27-sqli-ket-qua-da-va.png) |
+| ![Nhập payload trên bản đã vá](kich-ban/web/04-sql-injection-dang-nhap/evidence/26-sqli-nhap-da-va.png) | ![Kết quả bị từ chối](kich-ban/web/04-sql-injection-dang-nhap/evidence/27-sqli-ket-qua-da-va.png) |
 
 ### 8.2. Stored XSS
 
@@ -111,40 +108,32 @@ Chi tiết ở [hướng dẫn kiểm tra CSDL](kich-ban/csdl/README.md).
 |---|
 | ![Stored XSS đã vá](kich-ban/web/01-stored-xss/evidence/21-stored-xss-da-va.png) |
 
-### 8.3. Reflected XSS và DOM XSS
+### 8.3. Reflected XSS
 
-| Reflected XSS qua URL | DOM XSS qua URL |
+| Reflected XSS (bản có lỗi) | Reflected XSS (bản đã vá) |
 |---|---|
-| ![Reflected XSS](kich-ban/web/02-reflected-xss/evidence/09-reflected-xss.png) | ![DOM XSS](kich-ban/web/03-dom-xss/evidence/10-dom-xss.png) |
-
-| Reflected XSS đã vá | DOM XSS đã vá |
-|---|---|
-| ![Reflected XSS đã vá](kich-ban/web/02-reflected-xss/evidence/22-reflected-xss-da-va.png) | ![DOM XSS đã vá](kich-ban/web/03-dom-xss/evidence/23-dom-xss-da-va.png) |
+| ![Reflected XSS](kich-ban/web/02-reflected-xss/evidence/09-reflected-xss.png) | ![Reflected XSS đã vá](kich-ban/web/02-reflected-xss/evidence/22-reflected-xss-da-va.png) |
 
 ### 8.4. CSRF
 
 | Biểu mẫu tại trang tấn công | Kết quả đổi email trên bản có lỗi |
 |---|---|
-| ![Biểu mẫu CSRF](kich-ban/web/04-csrf-doi-email/evidence/11-csrf-nhap.png) | ![Kết quả CSRF](kich-ban/web/04-csrf-doi-email/evidence/12-csrf-ket-qua.png) |
+| ![Biểu mẫu CSRF](kich-ban/web/03-csrf-doi-email/evidence/11-csrf-nhap.png) | ![Kết quả CSRF](kich-ban/web/03-csrf-doi-email/evidence/12-csrf-ket-qua.png) |
 
 | Yêu cầu trên bản đã vá | Kết quả 403 |
 |---|---|
-| ![CSRF đã vá](kich-ban/web/04-csrf-doi-email/evidence/24-csrf-da-va.png) | ![Kết quả CSRF đã vá](kich-ban/web/04-csrf-doi-email/evidence/25-csrf-ket-qua-da-va.png) |
+| ![CSRF đã vá](kich-ban/web/03-csrf-doi-email/evidence/24-csrf-da-va.png) | ![Kết quả CSRF đã vá](kich-ban/web/03-csrf-doi-email/evidence/25-csrf-ket-qua-da-va.png) |
 
 ### 8.5. Các kịch bản còn lại
 
-| Vét cạn mật khẩu | Phát lại phiên |
+| Vét cạn mật khẩu | Tải webshell lên |
 |---|---|
-| ![Vét cạn mật khẩu](kich-ban/web/06-vet-can-mat-khau/evidence/13-brute-force.png) | ![Phát lại phiên](kich-ban/web/07-phat-lai-phien/evidence/14-session-replay.png) |
+| ![Vét cạn mật khẩu](kich-ban/web/05-vet-can-mat-khau/evidence/13-brute-force.png) | ![Tải webshell](kich-ban/web/06-upload-khong-gioi-han/evidence/34-upload-shell.png) |
 
-| Mã đặt lại hiển thị | Dùng lại mã |
+| RCE qua webshell | Duyệt đường dẫn |
 |---|---|
-| ![Mã đặt lại](kich-ban/web/08-dat-lai-mat-khau/evidence/15-reset-nhap.png) | ![Dùng lại mã](kich-ban/web/08-dat-lai-mat-khau/evidence/16-reset-ket-qua.png) |
+| ![RCE qua webshell](kich-ban/web/06-upload-khong-gioi-han/evidence/35-upload-rce.png) | ![Duyệt đường dẫn](kich-ban/web/07-duyet-duong-dan/evidence/19-traversal.png) |
 
-| Lạm dụng quy trình | Duyệt đường dẫn |
+| Khóa đăng nhập trên bản đã vá | Upload bị chặn (đã vá) |
 |---|---|
-| ![Lạm dụng quy trình](kich-ban/web/09-lam-dung-quy-trinh/evidence/17-workflow-nhap.png) | ![Duyệt đường dẫn](kich-ban/web/10-duyet-duong-dan/evidence/19-traversal.png) |
-
-| Khóa đăng nhập trên bản đã vá | Phiên cũ bị từ chối |
-|---|---|
-| ![Khóa đăng nhập](kich-ban/web/06-vet-can-mat-khau/evidence/28-brute-force-da-va.png) | ![Phiên cũ bị từ chối](kich-ban/web/07-phat-lai-phien/evidence/29-session-da-va.png) |
+| ![Khóa đăng nhập](kich-ban/web/05-vet-can-mat-khau/evidence/28-brute-force-da-va.png) | ![Upload đã vá](kich-ban/web/06-upload-khong-gioi-han/evidence/36-upload-da-va.png) |

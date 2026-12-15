@@ -11,14 +11,11 @@
 |---|---|
 | 1. Stored XSS | [Mở kịch bản 1](docs/kich-ban/web/01-stored-xss/README.md) |
 | 2. Reflected XSS | [Mở kịch bản 2](docs/kich-ban/web/02-reflected-xss/README.md) |
-| 3. DOM-based XSS | [Mở kịch bản 3](docs/kich-ban/web/03-dom-xss/README.md) |
-| 4. CSRF đổi email | [Mở kịch bản 4](docs/kich-ban/web/04-csrf-doi-email/README.md) |
-| 5. SQL Injection trong đăng nhập | [Mở kịch bản 5](docs/kich-ban/web/05-sql-injection-dang-nhap/README.md) |
-| 6. Vét cạn mật khẩu | [Mở kịch bản 6](docs/kich-ban/web/06-vet-can-mat-khau/README.md) |
-| 7. Cố định và phát lại mã phiên | [Mở kịch bản 7](docs/kich-ban/web/07-phat-lai-phien/README.md) |
-| 8. Mã đặt lại mật khẩu yếu | [Mở kịch bản 8](docs/kich-ban/web/08-dat-lai-mat-khau/README.md) |
-| 9. Lạm dụng quy trình xuất bản | [Mở kịch bản 9](docs/kich-ban/web/09-lam-dung-quy-trinh/README.md) |
-| 10. Duyệt đường dẫn khi tải tệp | [Mở kịch bản 10](docs/kich-ban/web/10-duyet-duong-dan/README.md) |
+| 3. CSRF đổi email | [Mở kịch bản 3](docs/kich-ban/web/03-csrf-doi-email/README.md) |
+| 4. SQL Injection (đăng nhập + tìm kiếm) | [Mở kịch bản 4](docs/kich-ban/web/04-sql-injection-dang-nhap/README.md) |
+| 5. Vét cạn mật khẩu | [Mở kịch bản 5](docs/kich-ban/web/05-vet-can-mat-khau/README.md) |
+| 6. Tải tệp không giới hạn (webshell → RCE) | [Mở kịch bản 6](docs/kich-ban/web/06-upload-khong-gioi-han/README.md) |
+| 7. Duyệt đường dẫn khi tải tệp | [Mở kịch bản 7](docs/kich-ban/web/07-duyet-duong-dan/README.md) |
 
 ### An toàn cơ sở dữ liệu
 
@@ -64,7 +61,7 @@ Hướng dẫn đầy đủ, cách chuyển cấu hình và đặt lại dữ li
 
 ## 1. Giới thiệu
 
-Đây là mã nguồn của một blog nhỏ dùng PHP, Apache và MySQL LTS, phục vụ đồ án môn An toàn ứng dụng Web và Cơ sở dữ liệu. Ứng dụng có hai cấu hình chạy trên cùng một mã nguồn:
+Đây là mã nguồn của một blog nhỏ dùng PHP, Apache và MySQL 8.4 LTS, phục vụ đồ án môn An toàn ứng dụng Web và Cơ sở dữ liệu. Ứng dụng có hai cấu hình chạy trên cùng một mã nguồn:
 
 - `vulnerable`: chủ động vô hiệu hóa một số điểm kiểm soát để trình diễn mười kịch bản tấn công web.
 - `fixed`: áp dụng các biện pháp phòng thủ tương ứng để chạy lại cùng kịch bản và đối chiếu kết quả.
@@ -85,7 +82,7 @@ Hướng dẫn đầy đủ, cách chuyển cấu hình và đặt lại dữ li
 |---|---|
 | Ngôn ngữ | PHP |
 | Máy chủ web | Apache |
-| Cơ sở dữ liệu | MySQL LTS |
+| Cơ sở dữ liệu | MySQL 8.4 LTS |
 | Kết nối | PDO MySQL, truy vấn tham số hóa ở cấu hình đã vá |
 | Giao diện | HTML, CSS, JavaScript |
 | Đóng gói | Docker Compose |
@@ -101,24 +98,25 @@ Apache + PHP (public/index.php)
     |
     +-- Lớp kiểm soát: phiên, CSRF, phân quyền, kiểm tra đầu vào
     |
-    +-- Lớp nghiệp vụ: bài viết, bình luận, tệp, đặt lại mật khẩu
+    +-- Lớp nghiệp vụ: bài viết, bình luận, tệp
     |
     v
-MySQL LTS (schema atud_blog)
+MySQL 8.4 (schema atud_blog)
 ```
 
-Mã nguồn nằm ngoài thư mục công khai. Tệp tải lên được lưu trong `app/storage/uploads`, không nằm trong `app/public`, nên không thể thực thi trực tiếp qua máy chủ web.
+Mã nguồn nằm ngoài thư mục công khai. Ở cấu hình đã vá, tệp tải lên được đổi tên ngẫu nhiên và lưu trong `app/storage/uploads` (ngoài `app/public`), chỉ phục vụ qua trình tải xuống nên không thể thực thi. Ở cấu hình có lỗi, tệp giữ nguyên tên và được lưu trong `app/public/uploads`, minh họa lỗ hổng tải tệp không giới hạn (kịch bản W6).
 
 ## 4. Chức năng
 
 - Xem danh sách, chi tiết và tìm kiếm bài viết.
 - Đăng ký, đăng nhập, đăng xuất.
 - Bình luận bài viết.
-- Đổi email, đổi mật khẩu, yêu cầu đặt lại mật khẩu.
+- Đổi email, đổi mật khẩu.
 - Tải lên, tải xuống và xem tệp mẫu.
 - Khu vực tác giả: tạo, sửa, xóa bài viết; lưu nháp và gửi duyệt.
 - Khu vực quản trị: duyệt bài, xuất bản, xóa bài viết và bình luận.
-- Trang minh họa DOM để quan sát khác biệt giữa `innerHTML` và `textContent`.
+- Trang nhật ký truy cập cho quản trị viên (`/admin/logs`): chính sách đăng nhập, tài khoản đang bị khóa tạm, lịch sử đăng nhập và nhật ký hành động.
+- Giới hạn số lần đăng nhập sai, cấu hình qua `.env` (`LOGIN_MAX_FAILURES`, `LOGIN_WINDOW_MINUTES`, `LOGIN_LOCK_MINUTES`).
 - Điểm kiểm tra trạng thái `/health`.
 
 
@@ -156,7 +154,7 @@ Mã nguồn nằm ngoài thư mục công khai. Tệp tải lên được lưu t
 │   ├── kich-ban
 │   │   ├── web
 │   │   │   ├── README.md
-│   │   │   └── 01-stored-xss/ ... 10-duyet-duong-dan/
+│   │   │   └── 01-stored-xss/ ... 07-duyet-duong-dan/
 │   │   └── csdl
 │   │       ├── README.md
 │   │       └── 01-mat-khau-yeu/ ... 10-du-lieu-khong-ma-hoa/
@@ -246,16 +244,13 @@ Không cần tạo lại cơ sở dữ liệu khi chuyển cấu hình. Tuy nhi�
 
 | Mã | Kịch bản | Chức năng | Kết quả bản có lỗi | Biện pháp ở bản đã vá |
 |---|---|---|---|---|
-| W1 | Stored XSS | Bình luận | Mã script được lưu và thực thi khi mở bài viết | Mã hóa đầu ra theo ngữ cảnh HTML |
-| W2 | Reflected XSS | Tìm kiếm | Chuỗi tìm kiếm được phản hồi vào HTML | Mã hóa từ khóa khi hiển thị |
-| W3 | DOM-based XSS | Trang minh họa DOM | Tham số URL được gán vào `innerHTML` | Dùng `textContent` |
-| W4 | CSRF | Đổi email | Biểu mẫu từ cổng khác được chấp nhận | Kiểm tra mã CSRF và `SameSite=Strict` |
-| W5 | SQL Injection | Đăng nhập | Chuỗi `' OR '1'='1' -- ` vượt qua xác thực | Truy vấn tham số hóa và `password_verify` |
-| W6 | Vét cạn mật khẩu | Đăng nhập | Không giới hạn số lần thử | Giới hạn 5 lần trong 15 phút |
-| W7 | Cố định và phát lại phiên | Phiên đăng nhập | Mã phiên không đổi sau đăng nhập, không bị thu hồi khi đăng xuất | Đổi mã phiên, hủy phiên, cờ cookie |
-| W8 | Mã đặt lại mật khẩu yếu | Quên mật khẩu | Mã dễ đoán và dùng lại được | Mã ngẫu nhiên, hết hạn, dùng một lần |
-| W9 | Lạm dụng quy trình | Xuất bản bài viết | Tài khoản độc giả tự đặt `status=published` | Kiểm tra vai trò, chủ sở hữu và trạng thái |
-| W10 | Duyệt đường dẫn | Tải tệp | Đọc được tệp ngoài thư mục công khai | Chỉ nhận mã tệp, chuẩn hóa và giới hạn thư mục |
+| W1 | Stored XSS | Bình luận | Bộ lọc ngây thơ chỉ cắt `<script>`; `<img onerror>` vượt lọc, đánh cắp cookie phiên rồi chiếm phiên | Mã hóa đầu ra HTML + cookie `HttpOnly` + CSP |
+| W2 | Reflected XSS | Tìm kiếm | `<script>` bị lọc; `<img onerror>` vượt lọc, phản chiếu và thực thi | Mã hóa từ khóa khi hiển thị |
+| W3 | CSRF | Đổi email | Trang khác cổng tự gửi ngầm, đổi email không cần mã CSRF | Kiểm tra mã CSRF theo phiên |
+| W4 | SQL Injection | Đăng nhập, tìm kiếm | `admin'-- ` vào thẳng `/admin`; `UNION SELECT` trích toàn bộ hash mật khẩu | Truy vấn tham số hóa và `password_verify` |
+| W5 | Vét cạn mật khẩu | Đăng nhập | Không giới hạn số lần thử | Giới hạn 5 lần trong 15 phút + chính sách mật khẩu mạnh |
+| W6 | Tải tệp không giới hạn | Trang Tệp | Giữ nguyên tên/đuôi, lưu trong webroot → webshell `.php` chạy được → chiếm máy chủ (RCE) | Kiểm tra MIME thực tế, đổi tên ngẫu nhiên, lưu ngoài webroot |
+| W7 | Duyệt đường dẫn | Tải tệp | Đọc được tệp ngoài thư mục công khai | Chỉ nhận mã tệp, chuẩn hóa và giới hạn thư mục |
 
 Chi tiết lệnh, kết quả quan sát và cách đặt lại dữ liệu nằm trong [hướng dẫn kịch bản Web](docs/kich-ban/web/README.md).
 
@@ -271,7 +266,7 @@ Chi tiết lệnh, kết quả quan sát và cách đặt lại dữ liệu nằ
 | D6 | Tràn bộ đệm | Gửi đầu vào vượt giới hạn vào tìm kiếm | Giới hạn độ dài, `max_allowed_packet`, runtime được quản lý và vá |
 | D7 | Leo thang đặc quyền | Tài khoản thường gọi trang quản trị; tài khoản DB thử thao tác quản trị | Kiểm tra vai trò ở máy chủ; tài khoản DB bị từ chối |
 | D8 | Từ chối dịch vụ | Đo truy vấn `SLEEP` có giới hạn, kiểm tra cấu hình | `max_execution_time`, `max_connections`, giới hạn kết quả và tần suất |
-| D9 | DBMS chưa cập nhật | Ghi nhận phiên bản và nguồn image | Dùng image `mysql:lts`, có quy trình cập nhật và kiểm tra lại |
+| D9 | DBMS chưa cập nhật | Ghi nhận phiên bản và nguồn image | Ghim image `mysql:8.4` (bản LTS còn hỗ trợ), có quy trình cập nhật và kiểm tra lại |
 | D10 | Dữ liệu không mã hóa | Kiểm tra mật khẩu và mã đặt lại trong CSDL | Băm mật khẩu bằng bcrypt; mã đặt lại lưu dạng băm SHA-256 |
 
 Chi tiết lệnh và kết quả nằm trong [hướng dẫn kiểm tra CSDL](docs/kich-ban/csdl/README.md).

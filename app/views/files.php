@@ -46,9 +46,14 @@ use Atud\Core\Csrf;
                     <td><?= number_format(((int) $upload['size_bytes']) / 1024, 1) ?> KB</td>
                     <td><?= (int) $upload['is_public'] === 1 ? 'Công khai' : 'Riêng tư' ?></td>
                     <td class="actions">
-                        <a href="/download?id=<?= (int) $upload['id'] ?>">Tải xuống</a>
-                        <?php if (str_starts_with((string) $upload['mime_type'], 'image/')): ?>
-                            <a href="/download?id=<?= (int) $upload['id'] ?>&amp;inline=1">Xem</a>
+                        <?php if (is_vulnerable()): ?>
+                            <a href="/download?file=<?= rawurlencode((string) $upload['stored_name']) ?>">Tải xuống</a>
+                            <a href="/uploads/<?= rawurlencode((string) $upload['stored_name']) ?>">Mở trực tiếp</a>
+                        <?php else: ?>
+                            <a href="/download?id=<?= (int) $upload['id'] ?>">Tải xuống</a>
+                            <?php if (str_starts_with((string) $upload['mime_type'], 'image/')): ?>
+                                <a href="/download?id=<?= (int) $upload['id'] ?>&amp;inline=1">Xem</a>
+                            <?php endif; ?>
                         <?php endif; ?>
                     </td>
                 </tr>

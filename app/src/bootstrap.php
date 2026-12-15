@@ -5,6 +5,8 @@ declare(strict_types=1);
 define('APP_ROOT', dirname(__DIR__));
 define('STORAGE_PATH', APP_ROOT . '/storage');
 define('UPLOAD_PATH', STORAGE_PATH . '/uploads');
+define('PUBLIC_PATH', APP_ROOT . '/public');
+define('PUBLIC_UPLOAD_PATH', PUBLIC_PATH . '/uploads');
 define('PRIVATE_PATH', STORAGE_PATH . '/private');
 define('LOG_PATH', STORAGE_PATH . '/logs');
 

@@ -51,7 +51,8 @@ class AuthController
             Audit::record(null, 'login.locked', 'Tài khoản: ' . substr($username, 0, 50));
             View::render('login', [
                 'title' => 'Đăng nhập',
-                'error' => 'Tài khoản đang tạm khóa do nhiều lần đăng nhập không thành công. Vui lòng thử lại sau 15 phút.',
+                'error' => 'Tài khoản đang tạm khóa do nhiều lần đăng nhập không thành công. Vui lòng thử lại sau '
+                    . LoginThrottle::lockMinutes() . ' phút.',
                 'username' => $username,
             ]);
             return;
@@ -151,7 +152,7 @@ class AuthController
             $errors[] = 'Địa chỉ email không hợp lệ.';
         }
         if (!Validator::password($password)) {
-            $errors[] = 'Mật khẩu phải có từ 10 đến 128 ký tự.';
+            $errors[] = Validator::passwordRule();
         }
         if ($password !== $confirm) {
             $errors[] = 'Mật khẩu nhập lại không khớp.';
@@ -171,9 +172,13 @@ class AuthController
             return;
         }
 
+        // Đặc quyền tối thiểu: tài khoản tự đăng ký luôn nhận vai trò "user" (độc giả),
+        // đúng như đã công bố ở giao diện đăng ký. Vai trò "author" (được phép tự xuất
+        // bản bài viết mà không cần quản trị viên duyệt) chỉ do quản trị viên cấp sau
+        // khi xác minh, không bao giờ được tự chọn hay tự động cấp qua biểu mẫu công khai.
         Database::run(
             'INSERT INTO users (username, email, password_hash, password_legacy, role) VALUES (?, ?, ?, ?, ?)',
-            [$username, $email, password_hash($password, PASSWORD_DEFAULT), md5($password), 'author']
+            [$username, $email, password_hash($password, PASSWORD_DEFAULT), md5($password), 'user']
         );
 
         Audit::record(null, 'register', 'Tài khoản: ' . $username);
@@ -181,183 +186,4 @@ class AuthController
         redirect('/login');
     }
 
-    public function showForgot(): void
-    {
-        View::render('forgot', ['title' => 'Quên mật khẩu']);
-    }
-
-    public function forgot(): void
-    {
-        if (!method_is('POST')) {
-            redirect('/forgot');
-        }
-
-        if (!Lab::isVulnerable()) {
-            Csrf::requireValid($_POST['_csrf'] ?? null);
-        }
-
-        $email = trim((string) ($_POST['email'] ?? ''));
-        $user = Validator::email($email)
-            ? Database::one('SELECT id, username, email FROM users WHERE email = ? AND is_active = 1 LIMIT 1', [$email])
-            : null;
-
-        if (Lab::isVulnerable()) {
-            if ($user === null) {
-                View::render('forgot', [
-                    'title' => 'Quên mật khẩu',
-                    'error' => 'Không tìm thấy tài khoản với email ' . $email . '.',
-                    'email' => $email,
-                ]);
-                return;
-            }
-
-            $token = substr(md5($user['username'] . '|' . date('Y-m-d')), 0, 20);
-            Database::run(
-                'INSERT INTO password_reset_tokens (user_id, token_hash, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 1 DAY))',
-                [(int) $user['id'], Security::hashToken($token)]
-            );
-
-            Audit::record((int) $user['id'], 'password_reset.request', 'Liên kết dùng lại được trong 24 giờ');
-            View::render('forgot', [
-                'title' => 'Quên mật khẩu',
-                'success' => 'Đã tạo liên kết đặt lại cho ' . $user['email'] . '.',
-                'resetLink' => url('/reset?token=' . urlencode($token)),
-                'email' => $email,
-            ]);
-            return;
-        }
-
-        if ($user !== null) {
-            $token = Security::randomToken(32);
-            Database::run('UPDATE password_reset_tokens SET used_at = NOW() WHERE user_id = ? AND used_at IS NULL', [(int) $user['id']]);
-            Database::run(
-                'INSERT INTO password_reset_tokens (user_id, token_hash, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE))',
-                [(int) $user['id'], Security::hashToken($token)]
-            );
-
-            $link = rtrim((string) Config::get('APP_URL', 'http://localhost:8080'), '/') . '/reset?token=' . urlencode($token);
-            file_put_contents(
-                LOG_PATH . '/mail.log',
-                sprintf("[%s] to=%s link=%s\n", date('c'), $user['email'], $link),
-                FILE_APPEND | LOCK_EX
-            );
-            Audit::record((int) $user['id'], 'password_reset.request', 'Liên kết một lần, hết hạn sau 30 phút');
-        }
-
-        View::render('forgot', [
-            'title' => 'Quên mật khẩu',
-            'success' => 'Nếu email tồn tại trong hệ thống, liên kết đặt lại đã được gửi. Vui lòng kiểm tra hộp thư.',
-            'email' => $email,
-        ]);
-    }
-
-    public function showReset(): void
-    {
-        $token = (string) ($_GET['token'] ?? '');
-        $record = $this->findResetToken($token);
-
-        if ($record === null) {
-            View::render('reset', [
-                'title' => 'Đặt lại mật khẩu',
-                'error' => 'Liên kết đặt lại không hợp lệ, đã hết hạn hoặc đã được sử dụng.',
-            ]);
-            return;
-        }
-
-        View::render('reset', [
-            'title' => 'Đặt lại mật khẩu',
-            'token' => $token,
-            'username' => $record['username'],
-        ]);
-    }
-
-    public function reset(): void
-    {
-        if (!method_is('POST')) {
-            redirect('/forgot');
-        }
-
-        if (!Lab::isVulnerable()) {
-            Csrf::requireValid($_POST['_csrf'] ?? null);
-        }
-
-        $token = (string) ($_POST['token'] ?? '');
-        $password = (string) ($_POST['password'] ?? '');
-        $confirm = (string) ($_POST['confirm'] ?? '');
-        $record = $this->findResetToken($token);
-
-        if ($record === null) {
-            View::render('reset', [
-                'title' => 'Đặt lại mật khẩu',
-                'error' => 'Liên kết đặt lại không hợp lệ, đã hết hạn hoặc đã được sử dụng.',
-            ]);
-            return;
-        }
-
-        $errors = [];
-        if (!Validator::password($password)) {
-            $errors[] = 'Mật khẩu phải có từ 10 đến 128 ký tự.';
-        }
-        if ($password !== $confirm) {
-            $errors[] = 'Mật khẩu nhập lại không khớp.';
-        }
-
-        if ($errors !== []) {
-            View::render('reset', [
-                'title' => 'Đặt lại mật khẩu',
-                'errors' => $errors,
-                'token' => $token,
-                'username' => $record['username'],
-            ]);
-            return;
-        }
-
-        $pdo = Database::pdo();
-        $pdo->beginTransaction();
-
-        try {
-            Database::run(
-                'UPDATE users SET password_hash = ?, password_legacy = ? WHERE id = ?',
-                [password_hash($password, PASSWORD_DEFAULT), md5($password), (int) $record['user_id']]
-            );
-
-            if (!Lab::isVulnerable()) {
-                $stmt = $pdo->prepare('UPDATE password_reset_tokens SET used_at = NOW() WHERE id = ? AND used_at IS NULL');
-                $stmt->execute([(int) $record['id']]);
-                if ($stmt->rowCount() !== 1) {
-                    throw new \RuntimeException('Liên kết đã được sử dụng.');
-                }
-            }
-
-            $pdo->commit();
-            Audit::record((int) $record['user_id'], 'password_reset.complete', Lab::isVulnerable() ? 'Mã không bị thu hồi' : 'Mã đã bị thu hồi');
-            flash('success', 'Đã đặt lại mật khẩu. Hãy đăng nhập bằng mật khẩu mới.');
-            redirect('/login');
-        } catch (\Throwable $exception) {
-            $pdo->rollBack();
-            View::render('reset', [
-                'title' => 'Đặt lại mật khẩu',
-                'error' => Lab::isVulnerable() ? $exception->getMessage() : 'Không thể đặt lại mật khẩu. Liên kết có thể đã được sử dụng.',
-                'token' => $token,
-                'username' => $record['username'],
-            ]);
-        }
-    }
-
-    private function findResetToken(string $token): ?array
-    {
-        if ($token === '' || strlen($token) > 128) {
-            return null;
-        }
-
-        $sql = 'SELECT t.id, t.user_id, t.expires_at, t.used_at, u.username
-                FROM password_reset_tokens t JOIN users u ON u.id = t.user_id
-                WHERE t.token_hash = ? AND t.expires_at > NOW()';
-
-        if (!Lab::isVulnerable()) {
-            $sql .= ' AND t.used_at IS NULL';
-        }
-
-        return Database::one($sql . ' ORDER BY t.id DESC LIMIT 1', [Security::hashToken($token)]);
-    }
 }

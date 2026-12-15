@@ -4,7 +4,7 @@
 
 - Ứng dụng PHP chạy tại `http://127.0.0.1:8080` với `APP_MODE=vulnerable`.
 - Ứng dụng PHP chạy tại `http://127.0.0.1:8081` với `APP_MODE=fixed`.
-- Cơ sở dữ liệu MySQL LTS tại `127.0.0.1:3307`, lược đồ `atud_blog`.
+- Cơ sở dữ liệu MySQL 8.4 tại `127.0.0.1:3307`, lược đồ `atud_blog`.
 - Dữ liệu được đặt lại từ `docker/mysql/init/01-schema.sql` và `docker/mysql/init/02-data.sql` trước mỗi nhóm kiểm chứng.
 - Mã trạng thái và nội dung dưới đây là kết quả quan sát từ lần chạy ngày 01/11/2026.
 
@@ -14,14 +14,11 @@
 |---|---|---|
 | W1 | Gửi bình luận `302`; trang chứa `<script>alert('stored-demo')</script>` | Gửi bình luận `302`; trang chứa `&lt;script&gt;...` |
 | W2 | Trang kết quả chứa `<script>alert('reflected-demo')</script>` | Trang kết quả chứa chuỗi đã mã hóa |
-| W3 | `dom-vulnerable.js` dùng `innerHTML` | `dom-fixed.js` dùng `textContent` |
-| W4 | Đổi email không mã CSRF trả `302`; email thành `attacker@gocnho.example` | Trả `403`; email giữ nguyên |
-| W5 | Đăng nhập SQLi trả `302` tới `/admin` | Trả `200`, thông báo sai thông tin |
-| W6 | Năm lần sai đều `200`; mật khẩu đúng `302` | Năm lần sai `200`; mật khẩu đúng `429` |
-| W7 | Không đổi mã phiên; tài khoản vẫn `200` sau đăng xuất | Mã phiên đổi; tài khoản cũ `302` |
-| W8 | Mã 20 ký tự, dùng lại được | Mã 64 ký tự, dùng một lần |
-| W9 | Tự xuất bản trả `302`; trạng thái `published` | Trả `403`; trạng thái `draft` |
-| W10 | Đọc tệp riêng trả `200` | Trả `400`; tệp công khai vẫn `200` |
+| W3 | Đổi email không mã CSRF trả `302`; email thành `attacker@gocnho.example` | Trả `403`; email giữ nguyên |
+| W4 | Đăng nhập SQLi trả `302` tới `/admin` | Trả `200`, thông báo sai thông tin |
+| W5 | Năm lần sai đều `200`; mật khẩu đúng `302` | Năm lần sai `200`; mật khẩu đúng `429` |
+| W6 | Upload `shell.php` `302`; `/uploads/shell.php?cmd=id` chạy lệnh, trả `uid=33(www-data)` | `.php` bị từ chối; `/uploads/shell.php` trả `404` |
+| W7 | Đọc tệp riêng trả `200` | Trả `400`; tệp công khai vẫn `200` |
 
 ## 3. Trích xuất kết quả
 
@@ -55,23 +52,7 @@ Bản đã vá:
 ... <h2 class="search-summary">Kết quả cho: &lt;script&gt;alert(&#039;reflected-demo&#039;)&lt;/script&gt;</h2> ...
 ```
 
-### W3 - DOM-based XSS
-
-Bản có lỗi:
-
-```text
-dom-vulnerable.js
-output.innerHTML = '<p><strong>Giá trị nhận được:</strong> ' + value + '</p>';
-```
-
-Bản đã vá:
-
-```text
-dom-fixed.js
-output.textContent = 'Giá trị nhận được: ' + value;
-```
-
-### W4 - CSRF
+### W3 - CSRF
 
 Bản có lỗi:
 
@@ -87,7 +68,7 @@ gửi không mã CSRF: 403
 value="bien@gocnho.example"
 ```
 
-### W5 - SQL Injection
+### W4 - SQL Injection
 
 Bản có lỗi:
 
@@ -103,7 +84,7 @@ HTTP/1.1 200 OK
 Tên đăng nhập hoặc mật khẩu không đúng.
 ```
 
-### W6 - Vét cạn mật khẩu
+### W5 - Vét cạn mật khẩu
 
 Bản có lỗi:
 
@@ -128,63 +109,27 @@ lần 5: 200
 Tài khoản đang tạm khóa do nhiều lần đăng nhập không thành công. Vui lòng thử lại sau 15 phút.
 ```
 
-### W7 - Cố định và phát lại phiên
+### W6 - Tải tệp không giới hạn (webshell → RCE)
 
 Bản có lỗi:
 
 ```text
-Không đổi mã phiên sau đăng nhập
-phát lại trước đăng xuất: 200
-đăng xuất: 302
-phát lại sau đăng xuất: 200
+upload shell.php: 302
+GET /uploads/shell.php?cmd=id
+uid=33(www-data) gid=33(www-data) groups=33(www-data)
+GET /uploads/shell.php?cmd=whoami
+www-data
 ```
 
 Bản đã vá:
 
 ```text
-Set-Cookie: ATUDBLOG_SID=<mã mới>; path=/; HttpOnly; SameSite=Strict
-phát lại mã cũ trước đăng xuất: 302
-đăng xuất: 302
-phát lại sau đăng xuất: 302
+upload shell.php: 302 (bị từ chối - "Định dạng tệp không được phép")
+GET /uploads/shell.php?cmd=id: 404
+tệp hợp lệ (txt): tải lên 302, chỉ phục vụ qua /download
 ```
 
-### W8 - Đặt lại mật khẩu
-
-Bản có lỗi:
-
-```text
-Liên kết: /reset?token=18ddf59c073c2b049a9a
-đặt lại lần một: 302
-mở lại liên kết: 200
-```
-
-Bản đã vá:
-
-```text
-Liên kết được ghi trong storage/logs/mail.log
-đặt lại lần một: 302
-mở lại liên kết: 200
-không hợp lệ, đã hết hạn hoặc đã được sử dụng.
-```
-
-### W9 - Lạm dụng quy trình
-
-Bản có lỗi:
-
-```text
-gửi trạng thái xuất bản: 302
-published
-```
-
-Bản đã vá:
-
-```text
-gửi trạng thái xuất bản: 403
-Trạng thái không được phép
-draft
-```
-
-### W10 - Duyệt đường dẫn
+### W7 - Duyệt đường dẫn
 
 Bản có lỗi:
 
@@ -205,7 +150,6 @@ tệp công khai: 200 (24853 byte)
 ## 4. Ghi chú
 
 - Các mã trạng thái `302` là chuyển hướng hợp lệ sau khi xử lý thành công.
-- Kịch bản W7 dùng cookie `ATUDBLOG_SID` cố định; cấu hình đã vá từ chối mã không do máy chủ tạo.
-- Kịch bản W8 làm thay đổi mật khẩu của `ngoc`; cần đặt lại dữ liệu trước khi trình diễn tiếp.
-- Kịch bản W9 làm thay đổi trạng thái bài viết `id=5`; cần đặt lại dữ liệu.
-- Kịch bản W6 làm khóa địa chỉ lab trong 15 phút; cần đặt lại dữ liệu hoặc xóa `login_attempts`.
+- Kịch bản W6 để lại webshell trong `app/public/uploads`; chạy `scripts/reset-data.sh` để xóa sạch trước khi trình diễn tiếp.
+- Kịch bản W7 (duyệt đường dẫn) chỉ đọc tệp, không thay đổi dữ liệu.
+- Kịch bản W5 làm khóa địa chỉ lab trong 15 phút; cần đặt lại dữ liệu hoặc xóa `login_attempts`.

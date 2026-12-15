@@ -25,12 +25,12 @@ use Atud\Core\Csrf;
             <button class="button" type="submit">Đăng nhập</button>
         </form>
 
-        <p class="auth-links"><a href="/forgot">Quên mật khẩu</a> · <a href="/register">Tạo tài khoản</a></p>
+        <p class="auth-links"><a href="/register">Tạo tài khoản</a></p>
     </div>
 
     <aside class="auth-note">
         <h2>Tài khoản</h2>
         <p>Đăng nhập để bình luận, lưu bài viết và quản lý nội dung của bạn.</p>
-        <p>Nếu quên mật khẩu, dùng liên kết <a href="/forgot">Quên mật khẩu</a> để tạo liên kết đặt lại.</p>
+        <p>Liên hệ quản trị viên nếu bạn không truy cập được tài khoản.</p>
     </aside>
 </section>

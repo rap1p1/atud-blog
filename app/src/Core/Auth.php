@@ -42,10 +42,9 @@ class Auth
 
     public static function login(array $user): void
     {
-        if (!Lab::isVulnerable()) {
-            Session::regenerate();
-            unset($_SESSION['_csrf']);
-        }
+        // Luôn đổi mã phiên khi đăng nhập để chống cố định phiên (session fixation).
+        Session::regenerate();
+        unset($_SESSION['_csrf']);
 
         $_SESSION['uid'] = (int) $user['id'];
         $_SESSION['role'] = (string) $user['role'];
@@ -57,18 +56,7 @@ class Auth
 
     public static function logout(): void
     {
-        if (Lab::isVulnerable()) {
-            setcookie(session_name(), '', [
-                'expires' => time() - 42000,
-                'path' => '/',
-                'secure' => false,
-                'httponly' => false,
-                'samesite' => 'Lax',
-            ]);
-
-            return;
-        }
-
+        // Luôn hủy phiên phía máy chủ khi đăng xuất để chống phát lại phiên.
         Session::destroy();
         self::$user = null;
         self::$loaded = false;

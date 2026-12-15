@@ -9,6 +9,7 @@ use Atud\Core\Auth;
 use Atud\Core\Csrf;
 use Atud\Core\Database;
 use Atud\Core\Lab;
+use Atud\Core\Security;
 use Atud\Core\Validator;
 use Atud\Core\View;
 
@@ -42,7 +43,11 @@ class PostController
     public function search(): void
     {
         $q = (string) ($_GET['q'] ?? '');
-        $q = trim($q);
+        // Chỉ chuẩn hóa ở cấu hình đã vá. Cấu hình có lỗi giữ nguyên đầu vào
+        // (kể cả dấu cách cuối) để payload chèn mã SQL dạng "-- " hoạt động đúng.
+        if (!Lab::isVulnerable()) {
+            $q = trim($q);
+        }
 
         if (!Lab::isVulnerable() && strlen($q) > 100) {
             http_response_code(400);
@@ -55,22 +60,36 @@ class PostController
         }
 
         $posts = [];
+        $sqlError = null;
+
         if ($q !== '') {
-            $posts = Database::all(
-                "SELECT p.*, u.username AS author_name
-                 FROM posts p
-                 JOIN users u ON u.id = p.author_id
-                 WHERE p.status = 'published' AND (p.title LIKE ? OR p.summary LIKE ? OR p.body LIKE ?)
-                 ORDER BY p.created_at DESC
-                 LIMIT 20",
-                ['%' . $q . '%', '%' . $q . '%', '%' . $q . '%']
-            );
+            if (Lab::isVulnerable()) {
+                $sql = "SELECT p.id, p.author_id, p.title, p.summary, p.body, p.status, p.created_at, u.username AS author_name "
+                    . "FROM posts p JOIN users u ON u.id = p.author_id "
+                    . "WHERE p.status = 'published' AND p.title LIKE '%{$q}%'";
+                try {
+                    $posts = Database::pdo()->query($sql)->fetchAll();
+                } catch (\PDOException $exception) {
+                    $sqlError = $exception->getMessage();
+                }
+            } else {
+                $posts = Database::all(
+                    "SELECT p.*, u.username AS author_name
+                     FROM posts p
+                     JOIN users u ON u.id = p.author_id
+                     WHERE p.status = 'published' AND (p.title LIKE ? OR p.summary LIKE ? OR p.body LIKE ?)
+                     ORDER BY p.created_at DESC
+                     LIMIT 20",
+                    ['%' . $q . '%', '%' . $q . '%', '%' . $q . '%']
+                );
+            }
         }
 
         View::render('search', [
             'title' => 'Tìm kiếm bài viết',
             'q' => $q,
             'posts' => $posts,
+            'sqlError' => $sqlError,
         ]);
     }
 
@@ -148,6 +167,14 @@ class PostController
             redirect('/post?id=' . $postId);
         }
 
+        // Cấu hình có lỗi dùng bộ lọc danh sách đen ngây thơ (chỉ cắt thẻ
+        // <script>) rồi lưu nguyên văn và kết xuất không mã hóa, nên vẫn bị
+        // vượt qua bằng các vector như <img onerror>. Cấu hình đã vá lưu
+        // nguyên văn và mã hóa khi hiển thị (xem app/views/post.php).
+        if (Lab::isVulnerable()) {
+            $body = Security::stripScriptTags($body);
+        }
+
         Database::run(
             'INSERT INTO comments (post_id, user_id, body) VALUES (?, ?, ?)',
             [$postId, (int) $user['id'], $body]
@@ -189,10 +216,5 @@ class PostController
             'author' => $author,
             'posts' => $posts,
         ]);
-    }
-
-    public function dom(): void
-    {
-        View::render('dom', ['title' => 'Minh họa DOM']);
     }
 }

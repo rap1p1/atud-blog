@@ -1,6 +1,7 @@
 <?php
 
 use Atud\Core\Auth;
+use Atud\Core\Lab;
 
 try {
     $currentUser = Auth::user();
@@ -8,6 +9,8 @@ try {
     $currentUser = null;
 }
 $flashes = take_flashes();
+$vulnerable = Lab::isVulnerable();
+$modeClass = $vulnerable ? 'mode-vulnerable' : 'mode-fixed';
 ?>
 <!doctype html>
 <html lang="vi">
@@ -17,7 +20,7 @@ $flashes = take_flashes();
     <title><?= e($title ?? 'Góc nhỏ') ?> | Góc nhỏ</title>
     <link rel="stylesheet" href="<?= asset('style.css') ?>">
 </head>
-<body>
+<body class="<?= $modeClass ?>">
 <header class="site-header">
     <div class="wrap header-inner">
         <a class="brand" href="/">

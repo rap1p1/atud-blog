@@ -49,7 +49,9 @@ id  username  role
 
 Truy vấn tham số hóa không trả về bản ghi nào, vì toàn bộ chuỗi được so sánh như giá trị của cột `username`. Ứng dụng ở cấu hình đã vá dùng PDO với `ATTR_EMULATE_PREPARES=false`, nên tham số được truyền riêng khỏi câu lệnh.
 
-Kịch bản W5 trong [Kịch bản 5 về SQL Injection ở tầng ứng dụng](../../web/05-sql-injection-dang-nhap/README.md) trình bày cùng lỗi ở tầng ứng dụng: cấu hình có lỗi đăng nhập được vào `/admin`, cấu hình đã vá từ chối.
+Kịch bản W4 trong [Kịch bản 4 về SQL Injection ở tầng ứng dụng](../../web/04-sql-injection-dang-nhap/README.md) trình bày cùng lỗi ở tầng ứng dụng với hai mức khai thác: (A) vượt xác thực để đăng nhập vào `/admin`, và (B) dùng `UNION SELECT` tại ô tìm kiếm để **trích xuất toàn bộ tên đăng nhập và hash mật khẩu** trong bảng `users`. Cấu hình đã vá tham số hóa nên cả hai đều bị chặn.
+
+Ngay cả khi lỗi chèn mã SQL xảy ra, tài khoản CSDL của ứng dụng chỉ có quyền `SELECT/INSERT/UPDATE/DELETE` trên một schema (xem mục D3), nên kẻ tấn công không thể ghi đè cấu trúc, tạo người dùng hay đọc tệp hệ thống (xem mục D7) — bán kính thiệt hại bị giới hạn.
 
 ## Biện pháp phòng thủ
 

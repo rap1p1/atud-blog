@@ -114,30 +114,30 @@ class EditorController
             }
         }
 
-        if (!Lab::isVulnerable()) {
-            $allowed = ['draft', 'pending'];
-            if (in_array($user['role'], ['author', 'admin'], true)) {
-                $allowed[] = 'published';
-            }
-            if (!in_array($status, $allowed, true)) {
-                http_response_code(403);
-                View::render('error', [
-                    'title' => 'Trạng thái không được phép',
-                    'code' => 403,
-                    'message' => 'Tài khoản của bạn không được phép đặt bài viết ở trạng thái này.',
-                ]);
-                return;
-            }
+        // Luôn ép kiểm soát quy trình xuất bản ở phía máy chủ: độc giả chỉ được
+        // đặt nháp/chờ duyệt, chỉ tác giả/quản trị mới được xuất bản.
+        $allowed = ['draft', 'pending'];
+        if (in_array($user['role'], ['author', 'admin'], true)) {
+            $allowed[] = 'published';
+        }
+        if (!in_array($status, $allowed, true)) {
+            http_response_code(403);
+            View::render('error', [
+                'title' => 'Trạng thái không được phép',
+                'code' => 403,
+                'message' => 'Tài khoản của bạn không được phép đặt bài viết ở trạng thái này.',
+            ]);
+            return;
+        }
 
-            if ($existing !== null && !in_array($user['role'], ['author', 'admin'], true) && $existing['status'] === 'published') {
-                http_response_code(403);
-                View::render('error', [
-                    'title' => 'Không đủ quyền',
-                    'code' => 403,
-                    'message' => 'Bài viết đã xuất bản chỉ có thể được sửa bởi quản trị viên.',
-                ]);
-                return;
-            }
+        if ($existing !== null && !in_array($user['role'], ['author', 'admin'], true) && $existing['status'] === 'published') {
+            http_response_code(403);
+            View::render('error', [
+                'title' => 'Không đủ quyền',
+                'code' => 403,
+                'message' => 'Bài viết đã xuất bản chỉ có thể được sửa bởi quản trị viên.',
+            ]);
+            return;
         }
 
         if ($errors !== []) {
@@ -200,7 +200,7 @@ class EditorController
             return;
         }
 
-        if (!Lab::isVulnerable() && $user['role'] === 'user' && $post['status'] === 'published') {
+        if ($user['role'] === 'user' && $post['status'] === 'published') {
             http_response_code(403);
             View::render('error', ['title' => 'Không đủ quyền', 'code' => 403, 'message' => 'Không thể xóa bài viết đã xuất bản.']);
             return;

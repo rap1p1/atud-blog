@@ -1,6 +1,7 @@
 <?php
 
 use Atud\Core\Lab;
+use Atud\Core\Security;
 ?>
 <section class="section-head">
     <div>
@@ -19,10 +20,15 @@ use Atud\Core\Lab;
 
 <?php if ($q !== ''): ?>
     <section class="results">
-        <h2 class="search-summary">Kết quả cho: <?= Lab::isVulnerable() ? $q : e($q) ?></h2>
-        <p class="muted"><?= count($posts) ?> bài viết phù hợp.</p>
+        <h2 class="search-summary">Kết quả cho: <?= Lab::isVulnerable() ? Security::stripScriptTags($q) : e($q) ?></h2>
 
-        <?php if ($posts === []): ?>
+        <?php if (($sqlError ?? null) !== null): ?>
+            <div class="alert alert-error" role="alert">Lỗi SQL: <?= e($sqlError) ?></div>
+        <?php endif; ?>
+
+        <p class="muted"><?= count($posts) ?> kết quả.</p>
+
+        <?php if ($posts === [] && ($sqlError ?? null) === null): ?>
             <p class="empty">Không tìm thấy bài viết phù hợp với từ khóa.</p>
         <?php endif; ?>
 
@@ -30,7 +36,12 @@ use Atud\Core\Lab;
             <article class="result-item">
                 <p class="post-meta"><a href="/author?id=<?= (int) $post['author_id'] ?>"><?= e($post['author_name']) ?></a> · <?= e(format_datetime($post['created_at'])) ?></p>
                 <h3><a href="/post?id=<?= (int) $post['id'] ?>"><?= e($post['title']) ?></a></h3>
-                <p><?= e($post['summary'] !== '' ? $post['summary'] : excerpt($post['body'], 220)) ?></p>
+                <?php if (($post['summary'] ?? '') !== ''): ?>
+                    <p><?= e((string) $post['summary']) ?></p>
+                <?php endif; ?>
+                <?php if (($post['body'] ?? '') !== ''): ?>
+                    <p class="muted"><?= e(excerpt((string) $post['body'], 220)) ?></p>
+                <?php endif; ?>
             </article>
         <?php endforeach; ?>
     </section>

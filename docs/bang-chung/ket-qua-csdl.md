@@ -2,7 +2,7 @@
 
 ## 1. Thông tin môi trường
 
-- Hệ quản trị: MySQL LTS, phiên bản ghi nhận `8.4.6`.
+- Hệ quản trị: MySQL 8.4 (image `mysql:8.4`), phiên bản ghi nhận `8.4.13`.
 - Cấu hình: `docker/mysql/conf.d/lab.cnf`.
 - Ứng dụng kết nối bằng `atud_app`, không dùng `root`.
 - Dữ liệu: `atud_blog`, năm tài khoản giả lập.

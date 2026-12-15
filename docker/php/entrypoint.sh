@@ -4,6 +4,10 @@ set -eu
 mkdir -p /var/www/html/storage/logs /var/www/html/storage/uploads /var/www/html/storage/private /var/www/html/storage/sessions
 chown -R www-data:www-data /var/www/html/storage
 
+# Thư mục tải tệp nằm TRONG webroot để phục vụ kịch bản upload (chế độ có lỗi).
+mkdir -p /var/www/html/public/uploads
+chown -R www-data:www-data /var/www/html/public/uploads
+
 if [ ! -f /var/www/html/storage/uploads/huong-dan-lab.txt ]; then
     cat > /var/www/html/storage/uploads/huong-dan-lab.txt <<'EOF'
 TÀI LIỆU HƯỚNG DẪN LAB
@@ -21,6 +25,10 @@ EOF
 fi
 
 chown -R www-data:www-data /var/www/html/storage
+
+# Chép tệp mẫu vào webroot để chế độ có lỗi phục vụ qua /uploads và /download?file=.
+cp -f /var/www/html/storage/uploads/huong-dan-lab.txt /var/www/html/storage/uploads/anh-mau.png /var/www/html/public/uploads/ 2>/dev/null || true
+chown -R www-data:www-data /var/www/html/public/uploads
 
 i=0
 while [ "$i" -lt 30 ]; do

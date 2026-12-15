@@ -30,11 +30,11 @@ version   comment
 8.4.6     MySQL Community Server - GPL
 ```
 
-Image cơ sở dữ liệu dùng thẻ `mysql:lts`, nhánh hỗ trợ dài hạn. Phiên bản trong lần kiểm chứng là `8.4.6`. Nhóm không khai thác lỗi của phiên bản cũ.
+Image cơ sở dữ liệu ghim thẻ `mysql:8.4`, nhánh hỗ trợ dài hạn (LTS). Phiên bản trong lần kiểm chứng là `8.4.13`. Nhóm ghim phiên bản thay vì dùng thẻ trôi `mysql:lts` để kết quả tái lập được và tránh nâng ngầm lên nhánh mới làm thay đổi hành vi. Nhóm không khai thác lỗi của phiên bản cũ.
 
 ## Biện pháp phòng thủ
 
-- Dùng image LTS từ nguồn chính thức.
+- Dùng image `mysql:8.4` (LTS) từ nguồn chính thức, ghim phiên bản để tái lập.
 - Có quy trình cập nhật:
 
 ```bash

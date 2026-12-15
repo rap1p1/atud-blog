@@ -10,6 +10,7 @@ $statusLabels = ['draft' => 'Bản nháp', 'pending' => 'Chờ duyệt', 'publis
         <h1>Điều hành nội dung</h1>
         <p class="muted">Kiểm tra bài chờ duyệt, quản lý bài viết và bình luận.</p>
     </div>
+    <a class="button" href="/admin/logs">Nhật ký truy cập</a>
 </section>
 
 <div class="stat-grid">

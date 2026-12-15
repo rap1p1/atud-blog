@@ -71,6 +71,8 @@ class FileController
         $mime = (string) $finfo->file($tmp);
 
         if (!Lab::isVulnerable()) {
+            // Cấu hình đã vá: kiểm tra kiểu MIME thực tế (whitelist), đổi tên ngẫu
+            // nhiên kèm đuôi an toàn, và lưu NGOÀI webroot (chỉ phục vụ qua /download).
             if (!isset(self::ALLOWED[$mime])) {
                 flash('error', 'Định dạng tệp không được phép. Chỉ nhận văn bản, PNG, JPEG hoặc PDF.');
                 redirect('/files');
@@ -79,14 +81,19 @@ class FileController
             $extension = self::ALLOWED[$mime];
             $stored = bin2hex(random_bytes(16)) . '.' . $extension;
             $original = preg_replace('/[^A-Za-z0-9._ -]/u', '_', $original) ?: ('tep.' . $extension);
+            $destDir = UPLOAD_PATH;
         } else {
             $stored = preg_replace('/[^A-Za-z0-9._-]/', '_', $original) ?: 'tep-tai-len';
-            if (is_file(UPLOAD_PATH . '/' . $stored)) {
+            $destDir = PUBLIC_UPLOAD_PATH;
+            if (!is_dir($destDir)) {
+                @mkdir($destDir, 0775, true);
+            }
+            if (is_file($destDir . '/' . $stored)) {
                 $stored = time() . '-' . $stored;
             }
         }
 
-        $destination = UPLOAD_PATH . '/' . basename($stored);
+        $destination = $destDir . '/' . basename($stored);
         if (!move_uploaded_file($tmp, $destination)) {
             flash('error', 'Không thể lưu tệp trên máy chủ.');
             redirect('/files');
@@ -109,7 +116,7 @@ class FileController
 
         if (Lab::isVulnerable() && isset($_GET['file'])) {
             $relative = (string) $_GET['file'];
-            $path = UPLOAD_PATH . '/' . $relative;
+            $path = PUBLIC_UPLOAD_PATH . '/' . $relative;
 
             if (is_file($path)) {
                 $this->stream($path, basename($relative), 'application/octet-stream');

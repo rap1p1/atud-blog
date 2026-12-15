@@ -29,13 +29,10 @@ curl -sS -b "$JAR" -c "$JAR" \
 |---:|---|---|
 | 1 | Stored XSS | [01-stored-xss](01-stored-xss/README.md) |
 | 2 | Reflected XSS | [02-reflected-xss](02-reflected-xss/README.md) |
-| 3 | DOM-based XSS | [03-dom-xss](03-dom-xss/README.md) |
-| 4 | CSRF đổi email | [04-csrf-doi-email](04-csrf-doi-email/README.md) |
-| 5 | SQL Injection trong đăng nhập | [05-sql-injection-dang-nhap](05-sql-injection-dang-nhap/README.md) |
-| 6 | Vét cạn mật khẩu | [06-vet-can-mat-khau](06-vet-can-mat-khau/README.md) |
-| 7 | Cố định và phát lại mã phiên | [07-phat-lai-phien](07-phat-lai-phien/README.md) |
-| 8 | Mã đặt lại mật khẩu yếu | [08-dat-lai-mat-khau](08-dat-lai-mat-khau/README.md) |
-| 9 | Lạm dụng quy trình xuất bản | [09-lam-dung-quy-trinh](09-lam-dung-quy-trinh/README.md) |
-| 10 | Duyệt đường dẫn khi tải tệp | [10-duyet-duong-dan](10-duyet-duong-dan/README.md) |
+| 3 | CSRF đổi email | [03-csrf-doi-email](03-csrf-doi-email/README.md) |
+| 4 | SQL Injection (đăng nhập + tìm kiếm) | [04-sql-injection-dang-nhap](04-sql-injection-dang-nhap/README.md) |
+| 5 | Vét cạn mật khẩu | [05-vet-can-mat-khau](05-vet-can-mat-khau/README.md) |
+| 6 | Tải tệp không giới hạn (webshell → RCE) | [06-upload-khong-gioi-han](06-upload-khong-gioi-han/README.md) |
+| 7 | Duyệt đường dẫn khi tải tệp | [07-duyet-duong-dan](07-duyet-duong-dan/README.md) |
 
 Ảnh giao diện chung nằm trong [`docs/hinh/web/general`](../../hinh/web/general); nhật ký tổng hợp ở [bằng chứng Web](../../bang-chung/ket-qua-web.md).

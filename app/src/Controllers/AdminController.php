@@ -9,6 +9,7 @@ use Atud\Core\Auth;
 use Atud\Core\Csrf;
 use Atud\Core\Database;
 use Atud\Core\Lab;
+use Atud\Core\LoginThrottle;
 use Atud\Core\Validator;
 use Atud\Core\View;
 
@@ -51,6 +52,51 @@ class AdminController
                 'posts' => Database::count('SELECT COUNT(*) FROM posts'),
                 'pending' => Database::count("SELECT COUNT(*) FROM posts WHERE status = 'pending'"),
                 'comments' => Database::count('SELECT COUNT(*) FROM comments'),
+            ],
+        ]);
+    }
+
+    public function logs(): void
+    {
+        Auth::requireAdmin();
+
+        $action = trim((string) ($_GET['action'] ?? ''));
+        $params = [];
+        $filter = '';
+        if ($action !== '' && strlen($action) <= 80) {
+            $filter = ' WHERE a.action = ?';
+            $params[] = $action;
+        }
+
+        $audit = Database::all(
+            'SELECT a.id, a.action, a.detail, a.ip, a.created_at, u.username
+             FROM audit_log a LEFT JOIN users u ON u.id = a.user_id'
+            . $filter .
+            ' ORDER BY a.id DESC LIMIT 100',
+            $params
+        );
+
+        $attempts = Database::all(
+            'SELECT username, ip, success, created_at
+             FROM login_attempts
+             ORDER BY id DESC LIMIT 100'
+        );
+
+        $actions = Database::all(
+            'SELECT action, COUNT(*) AS total FROM audit_log GROUP BY action ORDER BY total DESC'
+        );
+
+        View::render('admin-logs', [
+            'title' => 'Nhật ký truy cập',
+            'audit' => $audit,
+            'attempts' => $attempts,
+            'actions' => $actions,
+            'activeAction' => $action,
+            'locked' => LoginThrottle::lockedEntries(),
+            'policy' => [
+                'max' => LoginThrottle::maxFailures(),
+                'window' => LoginThrottle::windowMinutes(),
+                'lock' => LoginThrottle::lockMinutes(),
             ],
         ]);
     }

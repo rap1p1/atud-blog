@@ -1,6 +1,7 @@
 <?php
 
 use Atud\Core\Csrf;
+use Atud\Core\Validator;
 ?>
 <section class="auth-layout">
     <div class="auth-panel">
@@ -25,10 +26,11 @@ use Atud\Core\Csrf;
             <input id="email" name="email" type="email" value="<?= e($email ?? '') ?>" autocomplete="email" required>
 
             <label for="password">Mật khẩu</label>
-            <input id="password" name="password" type="password" autocomplete="new-password" minlength="10" required>
+            <input id="password" name="password" type="password" autocomplete="new-password" minlength="<?= is_vulnerable() ? 6 : 12 ?>" required>
+            <p class="muted"><?= e(Validator::passwordRule()) ?></p>
 
             <label for="confirm">Nhập lại mật khẩu</label>
-            <input id="confirm" name="confirm" type="password" autocomplete="new-password" minlength="10" required>
+            <input id="confirm" name="confirm" type="password" autocomplete="new-password" minlength="<?= is_vulnerable() ? 6 : 12 ?>" required>
 
             <button class="button" type="submit">Tạo tài khoản</button>
         </form>
