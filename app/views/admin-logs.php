@@ -1,15 +1,5 @@
 <?php
 
-/**
- * Trang nhật ký truy cập dành cho quản trị viên.
- *
- * @var array<int, array<string, mixed>> $audit
- * @var array<int, array<string, mixed>> $attempts
- * @var array<int, array<string, mixed>> $actions
- * @var array<int, array<string, mixed>> $locked
- * @var array<string, int> $policy
- * @var string $activeAction
- */
 ?>
 <section class="section-head">
     <div>

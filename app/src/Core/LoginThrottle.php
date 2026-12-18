@@ -4,13 +4,6 @@ declare(strict_types=1);
 
 namespace Atud\Core;
 
-/**
- * Giới hạn số lần đăng nhập sai để chống vét cạn mật khẩu.
- *
- * Ngưỡng và cửa sổ thời gian lấy từ cấu hình .env nên quản trị viên có thể
- * điều chỉnh mà không phải sửa mã nguồn. Ở cấu hình có lỗi, toàn bộ cơ chế
- * bị vô hiệu hóa để trình diễn tấn công vét cạn.
- */
 class LoginThrottle
 {
     private const DEFAULT_MAX_FAILURES = 5;
@@ -32,14 +25,9 @@ class LoginThrottle
         return self::readInt('LOGIN_LOCK_MINUTES', self::DEFAULT_LOCK_MINUTES, 1, 1440);
     }
 
-    /**
-     * Số lần đăng nhập sai gần đây trong cửa sổ khóa, dùng cho cả kiểm tra
-     * khóa lẫn hiển thị cho quản trị viên.
-     */
     public static function recentFailures(string $username, string $ip): int
     {
-        // lockMinutes() trả về số nguyên đã kiểm tra và giới hạn, nên nội suy
-        // trực tiếp là an toàn và tránh lỗi placeholder trong mệnh đề INTERVAL.
+
         $minutes = self::lockMinutes();
 
         return Database::count(
@@ -80,12 +68,6 @@ class LoginThrottle
         );
     }
 
-    /**
-     * Danh sách tài khoản/địa chỉ đang bị khóa tạm, phục vụ trang nhật ký của
-     * quản trị viên.
-     *
-     * @return array<int, array<string, mixed>>
-     */
     public static function lockedEntries(): array
     {
         $minutes = self::lockMinutes();

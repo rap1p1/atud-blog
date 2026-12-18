@@ -12,8 +12,6 @@ use Atud\Core\Csrf;
             <div class="alert alert-error" role="alert"><?= e($error) ?></div>
         <?php endif; ?>
 
-
-
         <form class="stack-form" method="post" action="/login">
             <?= Csrf::field() ?>
             <label for="username">Tên đăng nhập</label>

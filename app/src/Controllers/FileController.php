@@ -71,8 +71,7 @@ class FileController
         $mime = (string) $finfo->file($tmp);
 
         if (!Lab::isVulnerable()) {
-            // Cấu hình đã vá: kiểm tra kiểu MIME thực tế (whitelist), đổi tên ngẫu
-            // nhiên kèm đuôi an toàn, và lưu NGOÀI webroot (chỉ phục vụ qua /download).
+
             if (!isset(self::ALLOWED[$mime])) {
                 flash('error', 'Định dạng tệp không được phép. Chỉ nhận văn bản, PNG, JPEG hoặc PDF.');
                 redirect('/files');

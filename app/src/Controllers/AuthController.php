@@ -172,10 +172,6 @@ class AuthController
             return;
         }
 
-        // Đặc quyền tối thiểu: tài khoản tự đăng ký luôn nhận vai trò "user" (độc giả),
-        // đúng như đã công bố ở giao diện đăng ký. Vai trò "author" (được phép tự xuất
-        // bản bài viết mà không cần quản trị viên duyệt) chỉ do quản trị viên cấp sau
-        // khi xác minh, không bao giờ được tự chọn hay tự động cấp qua biểu mẫu công khai.
         Database::run(
             'INSERT INTO users (username, email, password_hash, password_legacy, role) VALUES (?, ?, ?, ?, ?)',
             [$username, $email, password_hash($password, PASSWORD_DEFAULT), md5($password), 'user']

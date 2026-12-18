@@ -42,7 +42,7 @@ class Auth
 
     public static function login(array $user): void
     {
-        // Luôn đổi mã phiên khi đăng nhập để chống cố định phiên (session fixation).
+
         Session::regenerate();
         unset($_SESSION['_csrf']);
 
@@ -56,7 +56,7 @@ class Auth
 
     public static function logout(): void
     {
-        // Luôn hủy phiên phía máy chủ khi đăng xuất để chống phát lại phiên.
+
         Session::destroy();
         self::$user = null;
         self::$loaded = false;

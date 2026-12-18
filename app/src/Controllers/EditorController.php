@@ -114,8 +114,6 @@ class EditorController
             }
         }
 
-        // Luôn ép kiểm soát quy trình xuất bản ở phía máy chủ: độc giả chỉ được
-        // đặt nháp/chờ duyệt, chỉ tác giả/quản trị mới được xuất bản.
         $allowed = ['draft', 'pending'];
         if (in_array($user['role'], ['author', 'admin'], true)) {
             $allowed[] = 'published';

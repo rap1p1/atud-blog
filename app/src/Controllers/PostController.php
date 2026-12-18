@@ -43,8 +43,7 @@ class PostController
     public function search(): void
     {
         $q = (string) ($_GET['q'] ?? '');
-        // Chỉ chuẩn hóa ở cấu hình đã vá. Cấu hình có lỗi giữ nguyên đầu vào
-        // (kể cả dấu cách cuối) để payload chèn mã SQL dạng "-- " hoạt động đúng.
+
         if (!Lab::isVulnerable()) {
             $q = trim($q);
         }
@@ -167,10 +166,6 @@ class PostController
             redirect('/post?id=' . $postId);
         }
 
-        // Cấu hình có lỗi dùng bộ lọc danh sách đen ngây thơ (chỉ cắt thẻ
-        // <script>) rồi lưu nguyên văn và kết xuất không mã hóa, nên vẫn bị
-        // vượt qua bằng các vector như <img onerror>. Cấu hình đã vá lưu
-        // nguyên văn và mã hóa khi hiển thị (xem app/views/post.php).
         if (Lab::isVulnerable()) {
             $body = Security::stripScriptTags($body);
         }

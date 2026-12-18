@@ -21,16 +21,6 @@ class Session
             ini_set('session.save_path', $sessionDir);
         }
 
-        // Cấu hình có lỗi cố ý nới lỏng cookie: HttpOnly tắt để JavaScript (XSS)
-        // đọc được cookie phiên, SameSite=Lax (mặc định lỏng). Cấu hình đã vá đặt
-        // HttpOnly và SameSite=Strict. Phòng chống CSRF chính dựa trên mã CSRF
-        // theo phiên; cấu hình có lỗi bỏ kiểm tra mã này.
-        //
-        // Cờ Secure: bật tự động khi kết nối thật sự là HTTPS (trực tiếp hoặc qua
-        // reverse proxy đầu cuối TLS đáng tin cậy, báo lại bằng X-Forwarded-Proto).
-        // Môi trường lab chỉ chạy HTTP thuần nên cờ này tự động tắt ở đây — không
-        // hard-code false vĩnh viễn, để khi triển khai thật sau TLS, cookie phiên
-        // tự động chỉ được gửi qua kênh mã hoá mà không cần sửa mã nguồn.
         $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
             || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
         $cookie = [

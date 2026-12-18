@@ -23,15 +23,6 @@ class Validator
         return $length >= $min && $length <= $max;
     }
 
-    /**
-     * Chính sách mật khẩu phụ thuộc cấu hình.
-     *
-     * - Cấu hình CÓ LỖI (vulnerable): lỏng (tối thiểu 6 ký tự) để có thể tạo
-     *   tài khoản mật khẩu yếu phục vụ demo tấn công vét cạn.
-     * - Cấu hình ĐÃ VÁ (fixed): mật khẩu mạnh theo chuẩn an toàn hiện nay —
-     *   đây là biện pháp gốc chống vét cạn (mật khẩu mạnh không nằm trong các
-     *   từ điển), đồng thời giảm phụ thuộc vào khóa tài khoản (vốn có rủi ro DoS).
-     */
     public static function password(string $value): bool
     {
         if (Lab::isVulnerable()) {
@@ -41,10 +32,6 @@ class Validator
         return self::strongPassword($value);
     }
 
-    /**
-     * Mật khẩu mạnh: 12–128 ký tự, có đủ ít nhất 3 trong 4 nhóm (chữ thường,
-     * chữ hoa, chữ số, ký tự đặc biệt), và không chứa cụm phổ biến/dễ đoán.
-     */
     public static function strongPassword(string $value): bool
     {
         $len = strlen($value);
@@ -62,9 +49,7 @@ class Validator
         }
 
         $lower = strtolower($value);
-        // Lưu ý: không được thêm chuỗi rỗng '' vào danh sách này — str_contains($x, '')
-        // luôn trả về true trong PHP, khiến MỌI mật khẩu bị từ chối (lỗi fail-closed
-        // thật đã phát hiện khi kiểm thử trực tiếp chế độ đã vá).
+
         $blocklist = ['password', '123456', '12345678', 'qwerty', 'admin', 'iloveyou', 'welcome', 'abc123', 'letmein', 'matkhau'];
         foreach ($blocklist as $bad) {
             if ($bad !== '' && str_contains($lower, $bad)) {
@@ -75,9 +60,6 @@ class Validator
         return true;
     }
 
-    /**
-     * Mô tả chính sách mật khẩu hiện hành để hiển thị cho người dùng.
-     */
     public static function passwordRule(): string
     {
         if (Lab::isVulnerable()) {
