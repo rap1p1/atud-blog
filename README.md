@@ -1,42 +1,17 @@
 # ATUD Blog - môi trường thực hành an toàn ứng dụng web và cơ sở dữ liệu
 
 
-> Mở thư mục của kịch bản để đọc lý thuyết, kỹ thuật/công cụ, dữ liệu thử, cách thực hiện, kết quả, biện pháp và bằng chứng. Chỉ chạy trong môi trường lab cục bộ bằng dữ liệu giả.
+> Chỉ chạy trong môi trường lab cục bộ bằng dữ liệu giả.
 
-## Bắt đầu từ một kịch bản
+## Về kho mã này
 
-### An toàn ứng dụng Web
+Kho mã này **chỉ chứa mã nguồn ứng dụng**. Toàn bộ tài liệu kịch bản, hướng dẫn demo, ảnh bằng chứng, script kiểm chứng và báo cáo được giữ trong một thư mục riêng **ngoài kho mã** (`atud-blog-tai-lieu`, đặt cạnh thư mục này).
 
-| Kịch bản | Mở tài liệu |
-|---|---|
-| 1. Stored XSS | [Mở kịch bản 1](docs/kich-ban/web/01-stored-xss/README.md) |
-| 2. Reflected XSS | [Mở kịch bản 2](docs/kich-ban/web/02-reflected-xss/README.md) |
-| 3. CSRF đổi email | [Mở kịch bản 3](docs/kich-ban/web/03-csrf-doi-email/README.md) |
-| 4. SQL Injection (đăng nhập + tìm kiếm) | [Mở kịch bản 4](docs/kich-ban/web/04-sql-injection-dang-nhap/README.md) |
-| 5. Vét cạn mật khẩu | [Mở kịch bản 5](docs/kich-ban/web/05-vet-can-mat-khau/README.md) |
-| 6. Tải tệp không giới hạn (webshell → RCE) | [Mở kịch bản 6](docs/kich-ban/web/06-upload-khong-gioi-han/README.md) |
-| 7. Duyệt đường dẫn khi tải tệp | [Mở kịch bản 7](docs/kich-ban/web/07-duyet-duong-dan/README.md) |
-
-### An toàn cơ sở dữ liệu
-
-| Mục | Mở tài liệu |
-|---|---|
-| 1. Mật khẩu mặc định và yếu | [Mở mục 1](docs/kich-ban/csdl/01-mat-khau-yeu/README.md) |
-| 2. SQL Injection tại DBMS | [Mở mục 2](docs/kich-ban/csdl/02-sql-injection-dbms/README.md) |
-| 3. Quyền người dùng và nhóm quá mức | [Mở mục 3](docs/kich-ban/csdl/03-quyen-qua-muc/README.md) |
-| 4. Tính năng DBMS không cần thiết | [Mở mục 4](docs/kich-ban/csdl/04-tinh-nang-khong-can-thiet/README.md) |
-| 5. Quản lý cấu hình sai | [Mở mục 5](docs/kich-ban/csdl/05-quan-ly-cau-hinh/README.md) |
-| 6. Tràn bộ đệm | [Mở mục 6](docs/kich-ban/csdl/06-tran-bo-dem/README.md) |
-| 7. Leo thang đặc quyền | [Mở mục 7](docs/kich-ban/csdl/07-leo-thang-dac-quyen/README.md) |
-| 8. Từ chối dịch vụ | [Mở mục 8](docs/kich-ban/csdl/08-tu-choi-dich-vu/README.md) |
-| 9. DBMS chưa cập nhật | [Mở mục 9](docs/kich-ban/csdl/09-dbms-chua-cap-nhat/README.md) |
-| 10. Dữ liệu không mã hóa | [Mở mục 10](docs/kich-ban/csdl/10-du-lieu-khong-ma-hoa/README.md) |
-
-[Hướng dẫn chạy lab](docs/van-hanh.md) · [Nhật ký kiểm chứng](docs/kiem-chung.md) · [Cấu trúc repo](#5-cấu-trúc-thư-mục)
+Tóm tắt các kịch bản xem ở [Ma trận kịch bản web](#10-ma-trận-kịch-bản-web) và [Ma trận lỗ hổng cơ sở dữ liệu](#11-ma-trận-lỗ-hổng-cơ-sở-dữ-liệu).
 
 ## Bắt đầu nhanh
 
-Yêu cầu: Docker Engine kèm Docker Compose; các cổng `8080`, `8088`, `3307` còn trống.
+Yêu cầu: Docker Engine kèm Docker Compose; các cổng `8080`, `3307` còn trống.
 
 ```bash
 cp .env.example .env
@@ -45,7 +20,7 @@ docker compose up -d --build
 curl http://localhost:8080/health
 ```
 
-Mở `http://localhost:8080/` để xem blog và `http://localhost:8088/` cho trang mô phỏng CSRF. Tài khoản mẫu:
+Mở `http://localhost:8080/` để xem blog. Tài khoản mẫu:
 
 | Tên đăng nhập | Mật khẩu | Vai trò |
 |---|---|---|
@@ -119,11 +94,6 @@ Mã nguồn nằm ngoài thư mục công khai. Ở cấu hình đã vá, tệp 
 - Giới hạn số lần đăng nhập sai, cấu hình qua `.env` (`LOGIN_MAX_FAILURES`, `LOGIN_WINDOW_MINUTES`, `LOGIN_LOCK_MINUTES`).
 - Điểm kiểm tra trạng thái `/health`.
 
-
-![Giao diện trang chủ](docs/hinh/web/general/01-trang-chu.png)
-
-![Trang quản trị](docs/hinh/web/general/03-quan-tri.png)
-
 ## 5. Cấu trúc thư mục
 
 ```text
@@ -143,39 +113,19 @@ Mã nguồn nằm ngoài thư mục công khai. Ở cấu hình đã vá, tệp 
 │       ├── private         # tệp mồi cho kịch bản duyệt đường dẫn
 │       ├── sessions
 │       └── uploads         # tệp công khai và tệp riêng
-├── attacker                # trang mô phỏng CSRF, chạy ở cổng riêng
 ├── docker
 │   ├── mysql
 │   └── php
-├── docs
-│   ├── README.md             # mục lục tài liệu
-│   ├── bang-chung
-│   ├── hinh
-│   ├── kich-ban
-│   │   ├── web
-│   │   │   ├── README.md
-│   │   │   └── 01-stored-xss/ ... 07-duyet-duong-dan/
-│   │   └── csdl
-│   │       ├── README.md
-│   │       └── 01-mat-khau-yeu/ ... 10-du-lieu-khong-ma-hoa/
-│   ├── kich-ban-web.md          # lối vào nhóm kịch bản Web
-│   ├── loi-hong-csdl.md         # lối vào nhóm mục CSDL
-│   ├── kiem-chung.md
-│   ├── phan-cong.md
-│   └── van-hanh.md
-├── scripts
-│   ├── kiem-chung-web.sh
-│   ├── mysql-app.sh
-│   ├── mysql-root.sh
-│   └── reset-lab.sh
 ├── docker-compose.yml
 └── .env.example
 ```
 
+Tài liệu kịch bản, ảnh bằng chứng, script kiểm chứng/đặt lại, trang mô phỏng CSRF và báo cáo được giữ trong thư mục `atud-blog-tai-lieu` đặt cạnh kho mã này (ngoài Git), gồm các thư mục `docs/`, `scripts/`, `tests/` và `attacker/`.
+
 ## 6. Yêu cầu
 
 - Docker Engine kèm Docker Compose.
-- Cổng `8080`, `8088` và `3307` còn trống trên máy.
+- Cổng `8080` và `3307` còn trống trên máy.
 - Khoảng 1 GB dung lượng trống cho image và dữ liệu lab.
 
 ## 7. Khởi chạy
@@ -198,7 +148,7 @@ Kết quả mong đợi:
 {"status":"ok","database":"ok"}
 ```
 
-Mở `http://localhost:8080/`. Trang mô phỏng CSRF ở `http://localhost:8088/`.
+Mở `http://localhost:8080/`.
 
 Trên Windows, có thể dùng `Copy-Item .env.example .env` thay cho `cp`.
 
@@ -252,7 +202,7 @@ Không cần tạo lại cơ sở dữ liệu khi chuyển cấu hình. Tuy nhi�
 | W6 | Tải tệp không giới hạn | Trang Tệp | Giữ nguyên tên/đuôi, lưu trong webroot → webshell `.php` chạy được → chiếm máy chủ (RCE) | Kiểm tra MIME thực tế, đổi tên ngẫu nhiên, lưu ngoài webroot |
 | W7 | Duyệt đường dẫn | Tải tệp | Đọc được tệp ngoài thư mục công khai | Chỉ nhận mã tệp, chuẩn hóa và giới hạn thư mục |
 
-Chi tiết lệnh, kết quả quan sát và cách đặt lại dữ liệu nằm trong [hướng dẫn kịch bản Web](docs/kich-ban/web/README.md).
+Chi tiết lệnh, kết quả quan sát và cách đặt lại dữ liệu nằm trong thư mục tài liệu riêng (`atud-blog-tai-lieu/docs/kich-ban/web/`).
 
 ## 11. Ma trận lỗ hổng cơ sở dữ liệu
 
@@ -269,18 +219,18 @@ Chi tiết lệnh, kết quả quan sát và cách đặt lại dữ liệu nằ
 | D9 | DBMS chưa cập nhật | Ghi nhận phiên bản và nguồn image | Ghim image `mysql:8.4` (bản LTS còn hỗ trợ), có quy trình cập nhật và kiểm tra lại |
 | D10 | Dữ liệu không mã hóa | Kiểm tra mật khẩu và mã đặt lại trong CSDL | Băm mật khẩu bằng bcrypt; mã đặt lại lưu dạng băm SHA-256 |
 
-Chi tiết lệnh và kết quả nằm trong [hướng dẫn kiểm tra CSDL](docs/kich-ban/csdl/README.md).
+Chi tiết lệnh và kết quả nằm trong thư mục tài liệu riêng (`atud-blog-tai-lieu/docs/kich-ban/csdl/`).
 
 ## 12. Kiểm chứng
 
-Chạy từng kịch bản web:
+Script kiểm chứng tự động nằm trong thư mục tài liệu riêng (`atud-blog-tai-lieu/scripts/`). Chạy từ thư mục đó, ví dụ:
 
 ```bash
 BASE_URL=http://localhost:8080 bash scripts/kiem-chung-web.sh 01
 BASE_URL=http://localhost:8080 bash scripts/kiem-chung-web.sh 05
 ```
 
-Xem toàn bộ mã và cách diễn giải trong [docs/kiem-chung.md](docs/kiem-chung.md). Kết quả thô được lưu trong `docs/bang-chung`.
+Toàn bộ mã, cách diễn giải và kết quả thô (`kiem-chung.md`, `bang-chung/`) cũng nằm trong thư mục tài liệu riêng.
 
 ## 13. Đặt lại dữ liệu
 
@@ -291,24 +241,22 @@ docker compose down -v
 docker compose up -d --build
 ```
 
-Trên Windows:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/reset-lab.ps1
-```
+Cách này chạy được trên cả Linux, macOS và Windows. (Script `reset-lab.ps1`/`reset-lab.sh` tiện dụng hơn nằm trong thư mục tài liệu riêng `atud-blog-tai-lieu/scripts/`.)
 
 Sau khi đặt lại, chạy lại `curl http://localhost:8080/health` trước khi trình diễn.
 
 ## 14. Tài liệu
 
-- [Kịch bản tấn công web](docs/kich-ban/web/README.md)
-- [Mười mục cơ sở dữ liệu](docs/kich-ban/csdl/README.md)
-- [Kiểm chứng và bằng chứng](docs/kiem-chung.md)
-- [Hướng dẫn vận hành](docs/van-hanh.md)
-- [Phân công công việc](docs/phan-cong.md)
-- [Hình ảnh kiểm chứng](docs/hinh/web/README.md)
+Toàn bộ tài liệu được giữ **ngoài kho mã**, trong thư mục `atud-blog-tai-lieu` đặt cạnh thư mục này:
 
-Báo cáo Word và slide bảo vệ được giữ ngoài kho mã nguồn để tránh đưa tài liệu trình bày vào lịch sử Git.
+- `docs/kich-ban/web/` — kịch bản tấn công web
+- `docs/kich-ban/csdl/` — mười mục cơ sở dữ liệu
+- `docs/kiem-chung.md`, `docs/bang-chung/` — kiểm chứng và bằng chứng
+- `docs/van-hanh.md` — hướng dẫn vận hành
+- `docs/phan-cong.md` — phân công công việc
+- `docs/hinh/` — hình ảnh kiểm chứng
+
+Tài liệu, báo cáo Word và slide bảo vệ được tách khỏi kho mã nguồn để kho mã chỉ chứa phần code của ứng dụng.
 
 ## 15. Giới hạn
 
