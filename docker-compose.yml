@@ -54,16 +54,6 @@ services:
     networks:
       - lab
 
-  attacker:
-    image: nginx:alpine
-    restart: unless-stopped
-    ports:
-      - "${BIND_ADDR:-127.0.0.1}:${ATTACKER_PORT:-8088}:80"
-    volumes:
-      - ./attacker:/usr/share/nginx/html:ro
-    networks:
-      - lab
-
 networks:
   lab:
     driver: bridge
